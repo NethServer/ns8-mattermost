@@ -45,11 +45,12 @@ This bypasses the Team Edition limit. It is not supported by Mattermost, use it 
 The instance stays above the limit, so the next activation from Mattermost fails again.
 
 ```
-runagent -m mattermost1 podman exec postgres-app psql -U mattuser -c \
+runagent -m mattermost1 podman exec postgres-app psql -U mattuser -d mattermost -c \
   "update users set deleteat = 0, updateat = (extract(epoch from now())*1000)::bigint where username = 'MY_USER';"
+runagent -m mattermost1 systemctl --user restart mattermost-app
 ```
 
-The user can log in right away, no restart needed.
+The restart is needed because Mattermost keeps the deactivated user in its cache.
 
 ## Install
 
