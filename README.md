@@ -30,6 +30,28 @@ The module no longer mounts the `mattermost-bleve-indexes` volume. The update re
 
 The bundled Agents (AI) plugin moves from v1 to v2. If you configured an AI provider in v1, follow the Agents upgrade guide linked from the v11.7 section of the upgrade notes.
 
+### Reactivate a user above the 250 users limit
+
+Team Edition refuses to activate a user when 250 users are already active.
+The supported way is to deactivate other users first, then activate the one you need:
+
+```
+runagent -m mattermost1 podman exec mattermost-app mmctl --local user deactivate OLD_USER
+runagent -m mattermost1 podman exec mattermost-app mmctl --local user activate MY_USER
+```
+
+If you cannot free a seat, you can reactivate the user directly in the database.
+This bypasses the Team Edition limit. It is not supported by Mattermost, use it at your own risk.
+The instance stays above the limit, so the next activation from Mattermost fails again.
+
+```
+runagent -m mattermost1 podman exec postgres-app psql -U mattuser -d mattermost -c \
+  "update users set deleteat = 0, updateat = (extract(epoch from now())*1000)::bigint where username = 'MY_USER';"
+runagent -m mattermost1 systemctl --user restart mattermost-app
+```
+
+The restart is needed because Mattermost keeps the deactivated user in its cache.
+
 ## Install
 
 Instantiate the module with:
