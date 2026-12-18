@@ -28,8 +28,4 @@ Create test data
     Set Global Variable    ${file_id}    ${fid}
     Set Global Variable    ${marker}    ${stamp}
     Post as    alice    Here is the agenda    file_ids=["${file_id}"]
-    # Worst case from the v11 upgrade notes: the 10.11 server accepts it, 11.7 refuses to start with it.
-    IF    r'${SCENARIO}' == 'update'
-        Mmctl    config set TeamSettings.ExperimentalViewArchivedChannels false
-    END
     Test data is present
