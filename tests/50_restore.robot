@@ -19,7 +19,7 @@ Restore mattermost in place
 
 Update the restored module
     [Setup]    The restore has run
-    # The restore reinstalls the image stored in the backup, so the 10.11 one in the update scenario.
+    # The restore reinstalls the image stored in the backup, so the stable one in the update scenario.
     IF    r'${SCENARIO}' == 'update'
         Wait Until Keyword Succeeds    300 seconds    5 seconds    Container is healthy
         Update to the tested image
